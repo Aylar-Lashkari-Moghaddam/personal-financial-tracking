@@ -22,8 +22,10 @@ Build a personal finance tracking application with supervised AI agents. The hum
 - `frontend/` - UI application (user interaction, i18n, presentation).
 - `backend/` - Local API/service layer (validation, business rules, persistence, reports).
 - `docs/` - Spec, architecture, QA reports, decisions.
-- `.opencode/agents/` - Project-specific agent definitions.
-- `.opencode/skills/` - Project-specific skills.
+- `.opencode/agents/` - Project-specific agent definitions (`pft-analyst`, `pft-builder`, `pft-qa`) with scoped permissions.
+- `.opencode/skills/` - Project-specific skills (`pft-windows-launcher`, `pft-release-check`) and vendored diagram skills (`archify`, `archify-pr`).
+- `opencode.json` - OpenCode config: loads `AGENT.md` and key docs, defines allow/deny/ask permissions.
+- `docs/requirements-checklist.md` - Requirement-to-evidence verification checklist.
 
 ## Architecture rules
 - Keep frontend and backend separated (separate folders, dependencies, run commands).
@@ -53,6 +55,7 @@ Build a personal finance tracking application with supervised AI agents. The hum
 
 ### Working agreements for agents
 - Read `AGENT.md` and relevant `docs/*` before making changes.
+- Respect `opencode.json` and agent frontmatter permissions; never bypass deny rules.
 - Do not expand scope without supervisor approval.
 - Do not make destructive changes (delete unrelated files/data) without explicit approval.
 - After each phase report: changed files, how to run, how to test/verify, known risks/open questions.

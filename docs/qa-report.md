@@ -252,3 +252,18 @@ Cosmetic launcher addendum; no application logic changed.
 - The desktop shortcut `PFT.lnk` now has `IconLocation` = `frontend\public\pft-icon.ico,0`; target, working directory, window style and description unchanged.
 - `frontend/index.html` links the same icon as the browser favicon.
 - Verified: the ICO decodes as 32x32 (size 61,600 bytes after smoothing the gloss highlight), frontend build passes, the live app tab fetches `/pft-icon.ico` with `200 image/x-icon`, and closing the tab still auto-stops both services.
+
+## Addendum: requirements compliance check (2026-12-27)
+
+- **Verdict:** PASS — all supervisor requirements are implemented and verified; full requirement-to-evidence matrix in `docs/requirements-checklist.md`.
+- **Compliance additions:**
+  - `opencode.json` with instruction loading (`AGENT.md`, spec, architecture) and 34 ordered permission rules (`allow`/`deny`/`ask` for read, edit, shell, skill, webfetch, websearch) protecting `backend/data`, `.env*`, logs, `.git`, dependencies/build output, and destructive shell actions.
+  - Custom project skills `.opencode/skills/pft-windows-launcher/SKILL.md` and `.opencode/skills/pft-release-check/SKILL.md`.
+  - Scoped permission frontmatter for `pft-analyst`, `pft-builder`, and `pft-qa` agents.
+  - `docs/requirements-checklist.md` and updated README/AGENT/architecture docs.
+- **Verification (2026-12-27):**
+  - Backend `pytest -q`: **50 passed** (1 harmless Starlette/httpx deprecation warning).
+  - Frontend `npm test`: **23 passed**; `npm run build`: **passed** (27 modules).
+  - Live API smoke on an isolated temporary SQLite DB (`PFT_DB_PATH`, port 8011; user DB untouched): **19/19 checks passed** — create income 10050 and expense 2500 (201), list (2), derived balance (income 10050 / expense 2500 / balance 7550), Today report (1 expense, total 2500), validation errors for zero/negative/decimal amount, invalid type, invalid calendar date, extra field (all 422 VALIDATION_ERROR), inverted custom range (422, reason `inverted_range`), missing delete id (404 NOT_FOUND), delete expense (204) followed by updated balance (10050) and empty report (total 0), and persistence of the remaining income after backend restart.
+  - Archify diagram artifact present and linked (936,954 bytes interactive HTML/SVG); 3 project agents and 2 custom `SKILL.md` skills present with valid frontmatter.
+- **Residual notes:** shell permission rules are guardrails on scanned command text, not an OS sandbox; the real DB remained untracked/untouched during verification.

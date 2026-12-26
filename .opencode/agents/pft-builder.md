@@ -2,21 +2,6 @@
 description: Implements PFT v1 in small, testable increments (separated frontend/backend)
 mode: subagent
 permissions:
-  - action: read
-    resource: "*"
-    effect: allow
-  - action: glob
-    resource: "*"
-    effect: allow
-  - action: grep
-    resource: "*"
-    effect: allow
-  - action: edit
-    resource: "*"
-    effect: allow
-  - action: shell
-    resource: "*"
-    effect: allow
   - action: shell
     resource: "git *"
     effect: deny
@@ -29,6 +14,12 @@ permissions:
   - action: shell
     resource: "del *"
     effect: ask
+  - action: shell
+    resource: "rm -rf *"
+    effect: deny
+  - action: shell
+    resource: "*Remove-Item*Recurse*"
+    effect: deny
   - action: webfetch
     resource: "*"
     effect: ask

@@ -13,13 +13,14 @@ Local desktop-first personal finance app (future Android target), built with sup
 ## Project structure
 - `frontend/` - React + Vite + TypeScript UI (`src/api`, `src/components`, `src/i18n`, `src/utils`).
 - `backend/` - FastAPI local API + SQLite (`app/api`, `app/schemas`, `app/services`, `app/db`, `tests`).
-- `docs/` - [spec](docs/spec.md), [architecture](docs/architecture.md), [QA report](docs/qa-report.md).
+- `docs/` - [spec](docs/spec.md), [architecture](docs/architecture.md), [QA report](docs/qa-report.md), [requirements checklist](docs/requirements-checklist.md).
 - `scripts/` - one-click Windows start/stop/watch automation (`start-pft.ps1`, `watch-pft.ps1`, `stop-pft.ps1`, `pft-processes.ps1`) and the app icon generator (`build-pft-icon.ps1`).
-- `.opencode/agents/` - project-specific agents (`pft-analyst`, `pft-builder`, `pft-qa`).
-- `.opencode/skills/` - project-specific skills (`archify`, `archify-pr`).
+- `.opencode/agents/` - project-specific agents (`pft-analyst`, `pft-builder`, `pft-qa`) with scoped permissions.
+- `.opencode/skills/` - project-specific skills (`pft-windows-launcher`, `pft-release-check`) plus vendored diagram skills (`archify`, `archify-pr`).
+- `opencode.json` - OpenCode instructions and permission guardrails (read/edit/shell/skill/webfetch/websearch).
 - `AGENT.md` - project rules for agents.
 - `CHANGELOG.md` - dated record of project changes and fixes.
-- `.archify/` - architecture diagram source and generated interactive HTML.
+- `.archify/` - generated interactive architecture diagram HTML (generator JSON metadata is local-only and gitignored).
 
 ## Prerequisites
 - Python 3.11+ (verified with Python 3.14) with `venv`/`pip`.
@@ -111,14 +112,22 @@ Base URL: `http://127.0.0.1:8000`
 1. Analysis (`pft-analyst`) -> `docs/spec.md` (approved 2026-12-25).
 2. Plan -> `docs/architecture.md` + Archify diagram (approved 2026-12-25).
 3. Build (`pft-builder`) in small phases -> frontend + backend implementation.
-4. Review/Test (`pft-qa`) -> `docs/qa-report.md`.
-5. Improve (`pft-builder`) as needed.
+4. Review/Test (`pft-qa`) -> `docs/qa-report.md` + `docs/requirements-checklist.md`.
+5. Improve (`pft-builder`) as needed; verify with the `pft-release-check` skill before pushing.
+
+### Agent permissions & skills
+- `opencode.json` loads `AGENT.md`, `docs/spec.md`, and `docs/architecture.md`, and defines ordered `permissions` (`allow`/`deny`/`ask`; last match wins):
+  - denies agent reads/edits of the real database (`backend/data/`), `.env*`, and writes to `logs/`, `.git/`, `.venv/`, `node_modules/`, and `dist/`;
+  - denies destructive shell actions (force push, hard reset/clean, recursive delete, disk format, shutdown) and asks before web access.
+- Agent frontmatter adds stricter scopes: `pft-analyst` edits only `docs/*` and `AGENT.md` (no shell); `pft-builder` cannot run `git` and needs approval for `rm`/`Remove-Item`/`del`; `pft-qa` is read-only and asks before shell commands.
+- Project skills: `pft-windows-launcher` (launcher, desktop shortcut, SSE presence, auto-stop troubleshooting) and `pft-release-check` (test/build/privacy/remote checks before pushing). `archify` and `archify-pr` are vendored for architecture diagrams.
 
 ## Key documents
 - Approved spec: [`docs/spec.md`](docs/spec.md)
 - Approved architecture: [`docs/architecture.md`](docs/architecture.md)
 - Architecture diagram (Archify): [`.archify/architecture-pft-v1-20261225-180244/pft-v1-architecture.html`](.archify/architecture-pft-v1-20261225-180244/pft-v1-architecture.html)
 - QA report: [`docs/qa-report.md`](docs/qa-report.md)
+- Requirements checklist: [`docs/requirements-checklist.md`](docs/requirements-checklist.md)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Approved decisions (2026-12-25)
@@ -133,3 +142,4 @@ Base URL: `http://127.0.0.1:8000`
 - QA: PASS (2026-12-25) — 42 acceptance criteria (`AC-*`), 15 edge cases (`EC-*`), and 6 NFRs pass; see [`docs/qa-report.md`](docs/qa-report.md).
 - Post-review hardening (2026-12-25): 46 backend tests pass, 23 frontend Vitest tests pass, frontend build passes; details in [`CHANGELOG.md`](CHANGELOG.md).
 - One-click launcher + auto-stop (2026-12-25): Windows `start-pft.bat` / `stop-pft.bat` + desktop shortcut; servers stop automatically ~6s after the last app tab closes. 50 backend tests + 23 frontend tests pass; details in [`CHANGELOG.md`](CHANGELOG.md).
+- Requirements compliance check (2026-12-27): PASS — all supervisor product, structure, agent, skill, permission, workflow, and diagram requirements verified; see [`docs/requirements-checklist.md`](docs/requirements-checklist.md). 50 backend tests + 23 frontend tests pass, production build passes, and live API smoke checks pass on a temporary DB.

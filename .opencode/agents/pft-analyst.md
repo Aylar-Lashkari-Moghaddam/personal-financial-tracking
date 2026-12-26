@@ -2,20 +2,11 @@
 description: Analyzes PFT v1 requirements and writes acceptance criteria/docs
 mode: subagent
 permissions:
-  - action: read
-    resource: "*"
-    effect: allow
-  - action: glob
-    resource: "*"
-    effect: allow
-  - action: grep
-    resource: "*"
-    effect: allow
   - action: edit
     resource: "*"
     effect: deny
   - action: edit
-    resource: "docs/**"
+    resource: "docs/*"
     effect: allow
   - action: edit
     resource: "AGENT.md"

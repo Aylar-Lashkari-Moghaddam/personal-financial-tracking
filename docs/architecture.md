@@ -21,8 +21,8 @@ Interactive diagram: [PFT v1 Local Desktop Architecture](../.archify/architectur
 └────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Diagram source: `.archify/architecture-pft-v1-20261225-180244/candidate.json`
-- Diagram artifact: `.archify/architecture-pft-v1-20261225-180244/pft-v1-architecture.html`
+- Diagram artifact (tracked): `.archify/architecture-pft-v1-20261225-180244/pft-v1-architecture.html`
+- Generator metadata (`candidate.json` and other `.json` files) is local-only and gitignored because it contains local absolute paths.
 
 ## 3. Approved Stack
 - **Frontend:** React + Vite + TypeScript — UI, state, i18n (fa/en), RTL layout, API client.
@@ -50,18 +50,19 @@ Interactive diagram: [PFT v1 Local Desktop Architecture](../.archify/architectur
 ```text
 Personal Financial Tracking project/
   AGENT.md
+  opencode.json          # OpenCode instructions + permission rules (read/edit/shell/skill/webfetch/websearch)
   docs/
     spec.md
     architecture.md
     qa-report.md
+    requirements-checklist.md  # supervisor requirement -> evidence matrix
   CHANGELOG.md
   .opencode/
-    agents/          # pft-analyst, pft-builder, pft-qa
-    skills/          # archify, archify-pr
+    agents/              # pft-analyst, pft-builder, pft-qa (scoped permissions)
+    skills/              # custom: pft-windows-launcher, pft-release-check; vendored: archify, archify-pr
   .archify/
     architecture-pft-v1-20261225-180244/
-      candidate.json
-      pft-v1-architecture.html
+      pft-v1-architecture.html  # interactive diagram (generator JSON metadata is local-only/gitignored)
   backend/
     app/
       main.py        # FastAPI app + local CORS + safe 500 middleware + error handlers
@@ -184,6 +185,17 @@ Base URL (dev): `http://127.0.0.1:8000/api`
 - Presence/auto-stop: `App.tsx` opens one `EventSource` to `/api/session/stream` per open tab (auto-reconnecting, closed on unmount/tab close). The backend tracks live streams in memory; the launcher watchdog polls `/api/session/status` and stops backend + frontend about 6 seconds after the last tab disconnects. Manual dev mode has no watchdog, so nothing shuts down unexpectedly outside the launcher.
 - Unit tests: Vitest (`npm test`) covers money parsing/formatting, date presets/validation/midnight delay, and error-message mapping.
 
+### Agent control plane
+- `opencode.json`: loads `AGENT.md`, `docs/spec.md`, and `docs/architecture.md`; defines ordered `permissions` (`allow`/`deny`/`ask`, last match wins) for `read`, `edit`, `shell`, `skill`, `webfetch`, and `websearch`.
+  - Denies reading/editing `backend/data` (the real financial DB and WAL/SHM files) and `.env*`; denies editing `logs/`, `.git/`, `backend/.venv/`, `frontend/node_modules/`, and `frontend/dist/`.
+  - Denies destructive shell actions (force push, hard reset, `git clean`, recursive delete, disk format, shutdown) and asks before web access.
+- `.opencode/agents/*.md`: scoped frontmatter permissions appended after global rules:
+  - `pft-analyst`: edits only `docs/*` and `AGENT.md`; shell denied.
+  - `pft-builder`: inherits project read/edit restrictions; `git *` shell denied, `rm`/`Remove-Item`/`del` ask, recursive deletes denied.
+  - `pft-qa`: read-only (all edits denied), `webfetch` denied, shell asks except denied `git`/delete/data/env commands.
+- `.opencode/skills/`: project skills `pft-windows-launcher` and `pft-release-check` (with `SKILL.md`), plus vendored `archify`/`archify-pr`.
+- Guardrail note: shell permissions filter/ask/deny commands by scanned text; shell still runs with host user authority, so permissions are guardrails rather than an OS sandbox.
+
 ## 10. Runtime & Local Setup (target commands)
 - One-click (Windows): `start-pft.bat` starts backend + frontend hidden, waits for `/api/health` and the Vite URL, starts the hidden watchdog (`scripts/watch-pft.ps1`) and opens the browser; `stop-pft.bat` stops watchdog + both services. Watchdog PID is kept in `logs\watchdog.pid`; it only ever targets PFT processes (uvicorn on 8000, Vite on 5173).
 - Backend (from `backend/`): create venv, `pip install -r requirements.txt`, run `uvicorn app.main:app --host 127.0.0.1 --port 8000`.
@@ -199,6 +211,7 @@ Base URL (dev): `http://127.0.0.1:8000/api`
 - Backend: structured validation errors, 404 for missing ids, safe 500 on any unexpected/DB/storage failure (caught inside the CORS layer so headers are preserved); no stack traces or internal details to UI.
 - Frontend: shows localized error/empty/loading states; invalid input does not crash UI; duplicate submits guarded (disable while saving); validation errors clear while editing.
 - Local-only logging for backend technical errors.
+- Agent guardrails: `opencode.json` plus `.opencode/agents/*.md` permissions keep agents out of the real SQLite DB, `.env*`, logs, `.git`, and dependency/build folders, and block destructive shell operations; QA agent is read-only.
 
 ## 12. Android Future Notes
 - Keep business rules and validation in backend services so a future mobile client can reuse the same domain contract.
@@ -206,9 +219,10 @@ Base URL (dev): `http://127.0.0.1:8000/api`
 - Do not build mobile-native code in v1.
 
 ## 13. Architecture Acceptance Checks
-- [ ] `frontend/` and `backend/` exist and run independently with separate dependencies.
-- [ ] All API endpoints in Section 8 implemented and bound to localhost.
-- [ ] Backend validates all inputs and returns the structured error envelope.
-- [ ] SQLite persists transactions across restarts.
-- [ ] Frontend calls backend only (no direct DB access).
-- [ ] Bilingual fa/en + RTL works per `docs/spec.md`.
+- [x] `frontend/` and `backend/` exist and run independently with separate dependencies.
+- [x] All API endpoints in Section 8 implemented and bound to localhost.
+- [x] Backend validates all inputs and returns the structured error envelope.
+- [x] SQLite persists transactions across restarts.
+- [x] Frontend calls backend only (no direct DB access).
+- [x] Bilingual fa/en + RTL works per `docs/spec.md`.
+- [x] OpenCode config (`opencode.json`) and `.opencode/` agents/skills define scoped permissions, project agents, and project skills; verified in `docs/requirements-checklist.md`.

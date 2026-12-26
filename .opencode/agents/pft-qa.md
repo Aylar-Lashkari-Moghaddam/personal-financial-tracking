@@ -2,15 +2,6 @@
 description: Reviews and tests PFT v1 against acceptance criteria (read-only QA)
 mode: subagent
 permissions:
-  - action: read
-    resource: "*"
-    effect: allow
-  - action: glob
-    resource: "*"
-    effect: allow
-  - action: grep
-    resource: "*"
-    effect: allow
   - action: edit
     resource: "*"
     effect: deny
@@ -31,6 +22,21 @@ permissions:
     effect: deny
   - action: shell
     resource: "del *"
+    effect: deny
+  - action: shell
+    resource: "*backend/data*"
+    effect: deny
+  - action: shell
+    resource: "*.env*"
+    effect: deny
+  - action: shell
+    resource: "*cmdkey*"
+    effect: deny
+  - action: shell
+    resource: "format *"
+    effect: deny
+  - action: shell
+    resource: "shutdown*"
     effect: deny
 ---
 

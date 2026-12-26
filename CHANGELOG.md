@@ -2,7 +2,28 @@
 
 All notable changes to the Personal Financial Tracking (PFT) project are recorded here.
 
-## 2026-12-26 — Desktop shortcut icon + app favicon
+## 2026-12-27 - Requirements compliance: agent permissions, project skills, checklist
+
+### Added
+- `opencode.json`: OpenCode project config that loads `AGENT.md`, `docs/spec.md`, and `docs/architecture.md`, and defines ordered `allow`/`deny`/`ask` permission rules for `read`, `edit`, `shell`, `skill`, `webfetch`, and `websearch`. Denies agent access to `backend/data` (real DB), `.env*`, writes to `logs/`, `.git/`, `backend/.venv/`, `frontend/node_modules/`, `frontend/dist/`, and blocks force push, hard reset/clean, recursive deletes, disk format, and shutdown via shell.
+- Project-specific skills with `SKILL.md`:
+  - `.opencode/skills/pft-windows-launcher/SKILL.md` - start/stop scripts, desktop shortcut, SSE presence stream, and auto-stop watchdog verification/troubleshooting.
+  - `.opencode/skills/pft-release-check/SKILL.md` - pre-commit/pre-push checks: tests, build, privacy scan, remote tree verification.
+- `docs/requirements-checklist.md`: requirement-to-evidence matrix covering product goal, engineering/agent/skill/permission requirements, workflow phases, and verification runs.
+
+### Changed
+- `.opencode/agents/pft-analyst.md`, `pft-builder.md`, `pft-qa.md`: permission frontmatter tightened to scoped deltas over global rules (analyst docs-only edits with no shell; builder no git shell and asks for deletes; QA read-only with shell ask), avoiding broad agent `allow` rules overriding global denies.
+- `README.md`, `AGENT.md`, `docs/architecture.md`: documented `opencode.json`, custom skills, requirements checklist, and agent control-plane permissions; clarified Archify JSON metadata is local-only/gitignored while the diagram HTML is tracked.
+- `docs/architecture.md` section 13 checklist updated to include the OpenCode config/agents/skills guardrails.
+- `docs/qa-report.md`: added requirements compliance addendum.
+
+### Verification (2026-12-27)
+- Backend: `.venv\Scripts\python.exe -m pytest -q` -> **50 passed** (1 harmless Starlette/httpx deprecation warning).
+- Frontend: `npm test` -> **23 passed** (3 files); `npm run build` -> **passed** (tsc + Vite, 27 modules).
+- Live API smoke (temp SQLite via `PFT_DB_PATH`, port 8011, user DB untouched): **19/19 checks passed** - create income/expense, list, derived balance, Today expense report, zero/negative/decimal/type/date/extra-field validation errors, inverted range, missing delete 404, delete 204 with refreshed balance/report empty state, and persistence after backend restart.
+- `opencode.json` valid JSON with 34 ordered permission rules; 3 project agents and 2 custom project skills (`SKILL.md`) validated.
+
+## 2026-12-26 - Desktop shortcut icon + app favicon
 
 ### Added
 - `scripts/build-pft-icon.ps1`: pure Windows PowerShell + `System.Drawing` generator (no extra dependencies) that draws a 512px brand icon — rounded-square indigo-to-sky gradient, the in-app three-bar chart mark with baseline, and a gold coin accent — and writes a multi-size `frontend/public/pft-icon.ico` (256/128/64/48/32/24/16, PNG-compressed entries). Also writes a preview sheet to `logs/pft-icon-preview.png`.
