@@ -1,0 +1,43 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Node
+node_modules/
+dist/
+build/
+.vite/
+
+# Local data / logs
+*.log
+*.sqlite
+*.sqlite3
+*.db
+backend/data/
+logs/
+
+# Test / coverage
+.coverage
+coverage/
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# Local Windows shortcuts (desktop shortcut is created outside the repo)
+*.lnk
+
+# Archify generator bookkeeping (contains local absolute paths); keep only the diagram HTML
+.archify/*/*.json
+
